@@ -22,6 +22,7 @@ public struct PythonEnvironment {
     
     public static func inititize(pythonLib: URL) {
         
+         
         var failed = false
         
         setenv("PYTHON_LIBRARY", URL.toString(pythonLib)!, 1)
@@ -68,16 +69,24 @@ public struct PythonEnvironment {
     public static func autoInitialize() -> String {
         var pythonLibLoc = shell("-lc", "which python3")
         pythonLibLoc = pythonLibLoc.replacingOccurrences(of: "\n", with: "")
-      
+        
         if let pythonLibURL = URL(string: pythonLibLoc)  {
+    
             
-            PythonEnvironment.inititize(pythonLib: pythonLibURL)
-            return pythonLibLoc
+            if FileManager.default.fileExists(atPath: pythonLibURL.path) {
+                print("Initializing python envirionment")
+                
+                PythonEnvironment.inititize(pythonLib: pythonLibURL)
+                return pythonLibLoc
+            } else {
+                print("File does not exist: \(pythonLibURL.path)")
+                return "nil"
+            }
         } else {
-            return pythonLibLoc
+            print("Python not found. when using the command: which python3")
+            return "nil"
             //fatalError("Python Not found.")
         }
-        
         
     }
     
