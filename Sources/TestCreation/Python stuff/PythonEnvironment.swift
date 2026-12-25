@@ -25,7 +25,7 @@ public struct PythonEnvironment {
          
         var failed = false
         setenv("PYTHON_Executable", URL.toString(pythonExecutableURL)!, 1)
-        var pythonLib = URL(fileURLWithPath: callPython(arguments: ["import sys; print(sys.base_prefix)"], proccessName: "Getting python Library path").trimmingCharacters(in: .whitespacesAndNewlines))
+        var pythonLib = URL(fileURLWithPath: callPython(arguments: ["-c", "import sys; print(sys.base_prefix)"], proccessName: "Getting python Library path").trimmingCharacters(in: .whitespacesAndNewlines))
         
         print("pythonExecutble: \(URL.toString(pythonExecutableURL))")
      
