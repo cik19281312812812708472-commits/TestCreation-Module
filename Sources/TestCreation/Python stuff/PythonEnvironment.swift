@@ -20,15 +20,28 @@ public struct PythonEnvironment {
     
     
     
-    public static func inititize(pythonLib: URL) {
+    public static func inititize(pythonExecutableURL: URL) {
         
          
         var failed = false
+        setenv("PYTHON_Executable", URL.toString(pythonExecutableURL)!, 1)
+        var pythonLib = URL(fileURLWithPath: callPython(arguments: ["import sys; print(sys.base_prefix)"], proccessName: "Getting python Library path").trimmingCharacters(in: .whitespacesAndNewlines))
         
-        setenv("PYTHON_LIBRARY", URL.toString(pythonLib)!, 1)
+     
+        
+        pythonLib = pythonLib.appendingPathComponent("Python")
+        
+        guard FileManager.default.fileExists(atPath: pythonLib.path) else {
+            //TODO: use "using python" after
+            setenv("USE_PYTHON_FOR_AI_ANALYSIS", "false", 1)
+            return
+        }
+        
+        setenv("PYTHON_LIBRARY", pythonLib.path, 1)
         print("pythonlib: ", URL.toString(pythonLib)!)
         
         let temp = callPython(arguments: ["-m", "pip", "list"], proccessName: "Checking resource list").split(separator: " ").map { String($0) }
+        
         ///This includes the version numbers
         ///
         var installedPackages: [String] = []
@@ -67,19 +80,21 @@ public struct PythonEnvironment {
     
  
     public static func autoInitialize() -> String {
-        var pythonLibLoc = shell("-lc", "which python3")
-        pythonLibLoc = pythonLibLoc.replacingOccurrences(of: "\n", with: "")
+        var pythonExecutableLoc = shell("-lc", "which python3")
+        pythonExecutableLoc = pythonExecutableLoc.replacingOccurrences(of: "\n", with: "")
         
-        if let pythonLibURL = URL(string: pythonLibLoc)  {
+        if let pythonExecutableURL = URL(string: pythonExecutableLoc)  {
     
             
-            if FileManager.default.fileExists(atPath: pythonLibURL.path) {
+            if FileManager.default.fileExists(atPath: pythonExecutableURL.path) {
                 print("Initializing python envirionment")
                 
-                PythonEnvironment.inititize(pythonLib: pythonLibURL)
-                return pythonLibLoc
+             
+                
+                PythonEnvironment.inititize(pythonExecutableURL: pythonExecutableURL)
+                return pythonExecutableLoc
             } else {
-                print("File does not exist: \(pythonLibURL.path)")
+                print("File does not exist: \(pythonExecutableURL.path)")
                 return "nil"
             }
         } else {

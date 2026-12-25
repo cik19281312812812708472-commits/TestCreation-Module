@@ -15,7 +15,7 @@ public func callPython(arguments: [String] = [], proccessName: String) -> String
     let pipe = Pipe()
     
     // Use python3 to invoke pip securely
-    let pythonLibPath = String(cString: getenv("PYTHON_LIBRARY"))
+    let pythonLibPath = String(cString: getenv("PYTHON_Executable"))
     
     process.executableURL = URL(fileURLWithPath: pythonLibPath)
     // If python3 is elsewhere, you can use "/usr/bin/env" and pass ["python3", "-m", "pip", ...]
